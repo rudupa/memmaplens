@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemMap Lens</title>
+  <meta name="description" content="Client-side memory map analyzer for linker .map files. View code, const, initialized data, uninitialized data, and component-wise usage." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1><a href="index.html">MemMap Lens</a></h1>
+      <p>Map file memory analytics for project, component, and type usage. Fully client-side.</p>
+    </div>
+    <div class="header-drops">
+      <div id="headerDropzone" class="dropzone-compact">
+        <span class="dropzone-text">📁 Drop .map/ELF here or </span>
+        <button id="btnOpen" class="btn">Open .map file</button>
+        <input id="fileInput" type="file" accept=".map,.txt,.elf" hidden />
+      </div>
+      <div id="ramDropzone" class="dropzone-compact">
+        <span class="dropzone-text">🧩 Drop Physical Memories config or </span>
+        <button id="btnOpenRam" class="btn">Open config</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="dashboard" class="dashboard hidden">
+      <div class="toolbar">
+        <div>
+          <span id="fileName" class="meta">-</span>
+          <span id="parseNote" class="meta"></span>
+        </div>
+        <div class="filters">
+          <label class="inline-check">Hex size
+            <input id="hexToggle" type="checkbox" checked />
+          </label>
+          <label class="inline-check">KB
+            <input id="kbToggle" type="checkbox" />
+          </label>
+          <label class="inline-check">Hide names starting with '.'
+            <input id="hideDotToggle" type="checkbox" />
+          </label>
+          <label>Kind
+            <select id="kindFilter">
+              <option value="all">all</option>
+              <option value="text">text</option>
+              <option value="bss">bss</option>
+              <option value="data">data</option>
+              <option value="rodata">rodata</option>
+              <option value="other">other</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="dashboard-body">
+        <section id="physPanel" class="mem-tree-panel" style="flex-basis: 400px;">
+          <div class="mem-tree-head">
+            <div class="mem-tree-title">
+              <h2>Memory Hierarchy</h2>
+              <span class="mem-col-sub">Device → Logical → Group → Section → Symbol</span>
+            </div>
+            <div class="mem-tree-actions">
+              <button id="btnExpandAll" class="btn btn-sm">Expand all</button>
+              <button id="btnCollapseAll" class="btn btn-sm">Collapse all</button>
+              <span class="mem-tree-sep"></span>
+              <button id="btnRamEdit" class="btn btn-sm">Edit RAMs</button>
+              <button id="btnRamTemplate" class="btn btn-sm">Template</button>
+              <button id="btnRamImport" class="btn btn-sm">Import</button>
+              <input id="ramConfigInput" type="file" accept=".json,application/json" hidden />
+            </div>
+          </div>
+          <span id="physPanelNote" class="phys-panel-note"></span>
+          <div id="ramEditor" class="ram-editor hidden">
+            <textarea id="ramEditorText" class="ram-editor-text" spellcheck="false"></textarea>
+            <div class="ram-editor-actions">
+              <button id="btnRamApply" class="btn btn-sm">Apply &amp; refresh</button>
+              <button id="btnRamCancel" class="btn btn-sm">Cancel</button>
+            </div>
+          </div>
+          <div class="mem-tree-table-wrap">
+            <table class="mem-tree-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Start address</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+              <tbody id="memTreeBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="panel-resizer" id="panelResizer"></div>
+
+        <div class="dashboard-content">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Entries</h2>
+            </div>
+            <div class="table-tools">
+              <input id="entrySearch" class="table-search" type="search" placeholder="Search entries" />
+            </div>
+            <div id="entryTotals" class="table-totals"></div>
+            <div class="table-wrap">
+              <table id="entryTable">
+                <thead>
+                  <tr>
+                    <th data-table="entry" data-sort="name">Name</th>
+                    <th data-table="entry" data-sort="address">Start address</th>
+                    <th data-table="entry" data-sort="size">Size</th>
+                    <th data-table="entry" data-sort="kind">Kind</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "physicalRams": [
+    {
+      "name": "TCMA_RAM",
+      "start": "0x00000000",
+      "size": "0x00010000"
+    },
+    {
+      "name": "TCMB_RAM",
+      "start": "0x00080000",
+      "size": "0x00010000"
+    },
+    {
+      "name": "MSS_L2",
+      "start": "0x10200000",
+      "size": "0x00100000"
+    },
+    {
+      "name": "DSP_L2",
+      "start": "0x80800000",
+      "size": "0x00040000"
+    },
+    {
+      "name": "MSS_MBOX",
+      "start": "0x83100000",
+      "size": "0x00001000"
+    },
+    {
+      "name": "DSS_L3",
+      "start": "0x88000000",
+      "size": "0x00280000"
+    },
+    {
+      "name": "MSS_RETRAM",
+      "start": "0xc5000000",
+      "size": "0x00011000"
+    }
+  ]
+}
